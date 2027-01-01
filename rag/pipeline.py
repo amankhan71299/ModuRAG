@@ -4,12 +4,13 @@ from datetime import datetime
 from pathlib import Path
 from rag.retrieval import get_retriever
 from rag.llm import format_context, answer_with_vision, text_rag_chain, build_bounded_context, estimate_tokens
+from utils.config import METRICS_FILENAME
 
-def answer_question(question, namespace):
+def answer_question(question, namespace, k=None, metrics_filename=None):
     t0 = time.perf_counter()
     
     # Retrieval
-    retriever = get_retriever(namespace)
+    retriever = get_retriever(namespace, k=k)
     retrieved_docs = retriever.invoke(question)
     t1 = time.perf_counter()
     retrieval_latency_ms = (t1 - t0) * 1000
@@ -105,7 +106,9 @@ def answer_question(question, namespace):
     question_lower = question.lower()
     needs_vision = any(keyword in question_lower for keyword in visual_keywords)
     
+    used_vision_llm = False
     if image_paths and needs_vision:
+        used_vision_llm = True
         answer = answer_with_vision(
             question=question,
             context=context,
@@ -148,14 +151,16 @@ def answer_question(question, namespace):
         "selected_chunks": len(selected_docs),
         "estimated_context_tokens": estimate_tokens(context),
         "estimated_final_prompt_tokens": final_prompt_tokens,
-        "token_safety_triggered": token_safety_triggered
+        "token_safety_triggered": token_safety_triggered,
+        "used_vision_llm": used_vision_llm
     }
     
     PROJECT_ROOT = Path(__file__).parent.parent
-    METRICS_FILE = PROJECT_ROOT / "rag_metrics_optimized.jsonl"
+    output_filename = metrics_filename if metrics_filename else METRICS_FILENAME
+    METRICS_FILE = PROJECT_ROOT / output_filename
     
     with open(METRICS_FILE, "a", encoding="utf-8") as f:
-        f.write(json.dumps(metrics) + "\\n")
+        f.write(json.dumps(metrics) + "\n")
         
     return {
         "answer": answer,

@@ -2,7 +2,8 @@ import fitz
 import pandas as pd
 from pathlib import Path
 from langchain_core.documents import Document
-from utils.config import IMAGE_DIR
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from utils.config import IMAGE_DIR, CHUNK_SIZE, CHUNK_OVERLAP
 from rag.vision import summarize_visual
 
 def extract_multimodal_documents(pdf_path, document_id):
@@ -18,6 +19,11 @@ def extract_multimodal_documents(pdf_path, document_id):
     tables_count = 0
     visuals_count = 0
 
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+    )
+
     for page_index in range(len(pdf)):
         page = pdf[page_index]
         page_number = page_index + 1
@@ -25,17 +31,20 @@ def extract_multimodal_documents(pdf_path, document_id):
         # 1. TEXT
         text = page.get_text("text").strip()
         if text:
-            documents.append(
-                Document(
-                    page_content=text,
-                    metadata={
-                        "page": page_number,
-                        "modality": "text",
-                        "source": pdf_path.name,
-                    },
+            chunks = text_splitter.split_text(text)
+            for i, chunk in enumerate(chunks):
+                documents.append(
+                    Document(
+                        page_content=chunk,
+                        metadata={
+                            "page": page_number,
+                            "modality": "text",
+                            "source": pdf_path.name,
+                            "chunk_index": i
+                        },
+                    )
                 )
-            )
-            text_chunks += 1
+                text_chunks += 1
 
         # 2. TABLES
         try:
