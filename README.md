@@ -107,108 +107,140 @@ Every successful query records runtime metrics—including retrieval latency, LL
 
 ### 📊 Retrieval Optimization & Benchmark Evaluation
 
-To evaluate the impact of retrieval depth on system performance and answer quality, controlled experiments were conducted using four different retrieval configurations: k = 3, 5, 8, and 10.
+The Multimodal Retrieval-Augmented Generation (RAG) system was evaluated to understand how retrieval depth affects system performance, response latency, token consumption, and answer quality.
 
-All experiments used the same benchmark questions, document collection, Pinecone namespace, embedding model, and LLM configuration to maintain consistency.
+The evaluation compared four retrieval configurations (k = 3, 5, 8, 10) using a controlled benchmark setup. All experiments maintained the same benchmark questions, document collection, Pinecone namespace, embedding model, and LLM configuration to ensure consistency.
 
-1. Experimental Setup
-Parameter	Configuration
-Vector Database	Pinecone
-Namespace	fy2026-demo-chunked
-Embedding Model	all-MiniLM-L6-v2
-Text LLM	Groq
-Retrieval Configurations	k = 3, 5, 8, 10
-Benchmark Questions	7
-Validation Runs	3 per k
-Context Token Limit	2,800 tokens
+### ⚙️ Experimental Configuration
+The following configuration was maintained throughout the evaluation:
 
-The evaluation focused on:
 
-Retrieval latency
-LLM generation latency
-Total response latency
-Retrieved context size
-Estimated prompt tokens
-Answer consistency and factual accuracy
-Multimodal information retrieval
-2. Initial Retrieval Performance
 
-The initial experiment measured performance across seven benchmark questions for each retrieval configuration.
+| **Parameter** | **Configuration** |
+| --- | --- |
+| **Vector Database** | Pinecone |
+| **Namespace** | `fy2026-demo-chunked` |
+| **Embedding Model** | `all-MiniLM-L6-v2` |
+| **Text LLM** | Groq |
+| **Retrieval Configurations** | `k = 3, 5, 8, 10` |
+| **Benchmark Questions** | 7 |
+| **Validation Runs** | 3 per configuration |
+| **Context Token Limit** | 2,800 tokens |
 
-Metric	k=3	k=5	k=8	k=10
-Avg. Retrieval Latency (ms)	1812	1339	1520	1461
-Avg. LLM Latency (ms)	833	2654	11193	12740
-Avg. Total Latency (ms)	2645	3993	12713	14202
-Avg. Context Tokens	668	1032	1571	1868
-Avg. Prompt Tokens	770	1134	1674	1971
-Avg. Retrieved Chunks	3	5	8	10
+The evaluation focused on the following performance and quality metrics:
 
-Key Observations:
+- Retrieval latency and LLM generation latency.
+- Total end-to-end response latency.
+- Retrieved context size and estimated prompt tokens.
+- Answer consistency and factual accuracy.
+- Evidence availability across different retrieval depths.
+- Multimodal information retrieval performance.
 
-Increasing retrieval depth increased the amount of contextual information supplied to the LLM.
-The k=3 configuration achieved the lowest average LLM and total response latency in this initial experiment.
-Higher retrieval depths introduced additional generation latency.
-No token safety triggers occurred in these experiments.
-Retrieval latency did not increase proportionally with k, indicating that vector-search latency and LLM generation latency behave differently.
-3. Repeated Validation Experiment
+### 1. Initial Retrieval Performance
 
-To reduce the influence of individual API response fluctuations, a repeated validation experiment was conducted.
+The initial experiment measured system performance across seven benchmark questions for each retrieval configuration.
 
-Each retrieval configuration was tested across three independent runs using the same seven benchmark questions.
+### Performance Comparison
+| **Metric** | **k=3** | **k=5** | **k=8** | **k=10** |
+| --- | ---: | ---: | ---: | ---: |
+| **Avg. Retrieval Latency (ms)** | 1812 | 1339 | 1520 | 1461 |
+| **Avg. LLM Latency (ms)** | 833 | 2654 | 11193 | 12740 |
+| **Avg. Total Latency (ms)** | 2645 | 3993 | 12713 | 14202 |
+| **Avg. Context Tokens** | 668 | 1032 | 1571 | 1868 |
+| **Avg. Prompt Tokens** | 770 | 1134 | 1674 | 1971 |
+| **Avg. Retrieved Chunks** | 3 | 5 | 8 | 10 |
 
-Parameter	               Value
-Retrieval configurations	4
-Runs per configuration	    3
-Questions per run	        7
-Total LLM queries	        84
-Total configurations tested	12
+### Key Observations
+- **k=3:** Achieved the lowest average LLM generation latency and total response latency.
+- **k=5:** Provided a moderate increase in contextual information with relatively manageable response latency.
+- **k=8:** Retrieved substantially more context, increasing the likelihood of finding relevant evidence for complex questions.
+- **k=10:** Provided the largest context window among the tested configurations but introduced the highest generation latency.
 
-Additional metrics collected included:
+Increasing retrieval depth increased the amount of contextual information supplied to the LLM. However, retrieval latency did not increase proportionally with k, indicating that vector-search latency and LLM generation latency behave differently.
 
-Groq-reported prompt and completion tokens
-Groq queue, prompt, completion, and total processing time
-HTTP response status codes
-Rate-limit remaining tokens
-Rate-limit reset intervals
-Retrieved and selected context chunks
-Query-specific evidence availability
-4. Answer Quality Analysis
+No token safety triggers occurred during these initial experiments.
 
-Answer quality was evaluated using factual consistency and evidence availability across different retrieval depths.
+### 2. Repeated Validation Experiment
 
-The benchmark included questions covering:
+To minimize the influence of individual API response fluctuations, a repeated validation experiment was conducted across all four retrieval configurations.
 
-FY2026 strategic priorities
-Revenue growth
-Financial performance
-Regional revenue growth
-Facility electricity consumption
-Supply-chain quality-control information
+Each configuration was evaluated using three independent runs, with the same seven benchmark questions in every run.
 
-Important Finding:
+### Validation Setup
+| **Parameter** | **Value** |
+| --- | ---: |
+| **Retrieval Configurations** | 4 |
+| **Runs per Configuration** | 3 |
+| **Questions per Run** | 7 |
+| **Total LLM Queries** | 84 |
+| **Total Configurations Tested** | 12 |
 
-The combined solar-energy and supply-chain question demonstrated the importance of retrieval depth.
+### Additional Metrics Collected
 
-At lower retrieval depths, the system retrieved the solar-energy information but could not consistently identify the critical quality-control location.
+Beyond the initial performance metrics, the repeated validation experiment captured additional information from Groq API responses and the retrieval pipeline:
 
-At k=8 and k=10, the relevant information about the Quality Lab in Singapore became available in the retrieved context, enabling a more complete answer.
+- Groq-reported prompt and completion tokens.
+- Groq queue, prompt, completion, and total processing time.
+- HTTP response status codes.
+- Rate-limit remaining tokens and reset intervals.
+- Retrieved and selected context chunks.
+- Query-specific evidence availability.
 
-This demonstrates that increasing retrieval depth can improve evidence coverage for multi-part questions, although it also increases generation latency.
+This additional instrumentation enabled a more detailed analysis of system behavior across repeated executions.
 
-5. Experiment Conclusion
+### 3. Answer Quality & Evidence Coverage Analysis
 
-The experiments highlight a trade-off between retrieval depth, response latency, and answer completeness.
+Answer quality was evaluated by examining factual consistency and the availability of supporting evidence at different retrieval depths.
 
-k=3: Best initial latency performance.
-k=5: Moderate context size and response latency.
-k=8: Improved evidence coverage for complex multi-part questions.
-k=10: Maximum tested retrieval depth, with higher context and generation overhead.
+The benchmark included questions covering the following business and operational areas:
 
-The optimal retrieval configuration depends on the complexity of the question and the importance of retrieving multiple pieces of evidence.
+- FY2026 strategic priorities.
+- Revenue growth.
+- Financial performance.
+- Regional revenue growth.
+- Facility electricity consumption.
+- Supply-chain quality-control information.
 
-Rather than assuming that a higher retrieval depth always produces better results, the experiments demonstrate the importance of balancing retrieval quality, factual completeness, token consumption, and inference latency.
+### Key Finding: Multi-Part Question Retrieval
+One particularly important observation emerged from the combined solar-energy and supply-chain question.
 
-Note: Initial performance measurements and repeated validation experiments are separate experimental datasets. Initial latency values should not be interpreted as averages of the 84-query validation experiment.
+At lower retrieval depths, the system successfully retrieved information about solar energy but could not consistently identify the critical quality-control location.
+
+At higher retrieval depths (k=8 and k=10), the relevant information about the **Quality Lab in Singapore** became available in the retrieved context, allowing the system to generate a more complete answer.
+
+This demonstrates that increasing retrieval depth can improve evidence coverage for complex, multi-part questions.
+
+However, the improvement in evidence availability came with additional LLM generation latency due to the larger context supplied to the model.
+
+### 4. Retrieval Optimization Trade-Offs
+The experiments highlight the relationship between retrieval depth, contextual information, response latency, and answer completeness.
+
+| **Configuration** | **Main Advantage** | **Main Trade-Off** |
+| --- | --- | --- |
+| **k=3** | Lowest initial response latency | Limited evidence coverage |
+| **k=5** | Moderate context and latency | May miss some complex evidence |
+| **k=8** | Improved evidence coverage | Higher generation latency |
+| **k=10** | Maximum tested retrieval depth | Highest context and generation overhead |
+
+The results indicate that retrieval depth should be selected according to the complexity of the question rather than assuming that retrieving more chunks will always produce better answers.
+
+For straightforward questions, a lower retrieval depth can provide faster responses. For complex questions requiring multiple pieces of evidence, a higher retrieval depth can improve answer completeness.
+
+### 5. Experiment Conclusion
+
+The evaluation demonstrates that retrieval optimization involves balancing three important factors:
+
+1. **Retrieval Quality:** Retrieving sufficient relevant information to support accurate answers.
+2. **Response Latency:** Minimizing retrieval and LLM generation time to improve user experience.
+3. **Context Efficiency:** Controlling prompt token consumption while preserving important evidence.
+
+The initial experiment showed that k=3 delivered the best latency performance, while higher retrieval depths provided greater contextual coverage.
+
+The repeated validation experiment further expanded the evaluation by collecting API-level performance metrics, token usage, rate-limit information, and query-specific evidence availability.
+
+Overall, the findings suggest that the optimal retrieval configuration depends on question complexity and the importance of retrieving multiple pieces of supporting evidence. A balanced retrieval strategy is therefore more effective than simply maximizing the number of retrieved chunks.
+
+**Experimental Note:** The initial performance measurements and repeated validation experiments represent two separate datasets. The initial latency values should not be interpreted as averages of the 84-query repeated validation experiment.
 
 
 ---
