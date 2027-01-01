@@ -105,7 +105,7 @@ Every successful query records runtime metrics—including retrieval latency, LL
 
 ---
 
-📊 Retrieval Optimization & Benchmark Evaluation
+### 📊 Retrieval Optimization & Benchmark Evaluation
 
 To evaluate the impact of retrieval depth on system performance and answer quality, controlled experiments were conducted using four different retrieval configurations: k = 3, 5, 8, and 10.
 
@@ -156,11 +156,11 @@ To reduce the influence of individual API response fluctuations, a repeated vali
 
 Each retrieval configuration was tested across three independent runs using the same seven benchmark questions.
 
-Parameter	Value
+Parameter	               Value
 Retrieval configurations	4
-Runs per configuration	3
-Questions per run	7
-Total LLM queries	84
+Runs per configuration	    3
+Questions per run	        7
+Total LLM queries	        84
 Total configurations tested	12
 
 Additional metrics collected included:
