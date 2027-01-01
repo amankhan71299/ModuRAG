@@ -6,6 +6,7 @@ langchain-huggingface
 langchain-pinecone
 langchain-text-splitters
 pinecone
+huggingface-hub==0.25.2
 sentence-transformers
 pymupdf
 groq
